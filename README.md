@@ -21,3 +21,18 @@ server 2
 chmod +x /root/c845-nvidia-drivers/server-2-non-persistant.sh
 sudo -u root /root/c845-nvidia-drivers/server-2-non-persistant.sh
 ```
+7. Create new netplan config for UCS C885 H200 or AMD server persistent config 
+
+Server 1
+```
+ cd c845-nvidia-drivers
+ chmod +x netplan-1.sh
+ ./netplan-1.sh
+```
+
+Server 2
+```
+ cd c845-nvidia-drivers
+ chmod +x netplan-2.sh
+ ./netplan-2.sh
+```
