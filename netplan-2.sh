@@ -1,15 +1,12 @@
-cat << 'SCRIPT' > netplan-2.sh
-#!/bin/bash
+python3 -c '
+content = """#!/bin/bash
 # eargueda
-
-# To apply this configuration on another server, double-check the ETHERNET interface names and update the IP addresses as needed.
 
 set -e
 
-# ----------------- Configuration Variables -----------------
 NETPLAN_FILE="/etc/netplan/50-config.yaml"
 
-sudo tee "$NETPLAN_FILE" > /dev/null << 'EOF'
+sudo tee "$NETPLAN_FILE" > /dev/null << '\''EOF'\''
 network:
     version: 2
     ethernets:
@@ -82,19 +79,16 @@ sudo netplan apply
 
 echo "----------------------------------------"
 echo "Netplan configuration created and applied successfully."
-echo "File location: $NETPLAN_FILE"
-echo "Content:"
 sudo cat "$NETPLAN_FILE"
 echo "----------------------------------------"
 
 if ! command -v ifconfig &> /dev/null; then
-    echo "Installing net-tools..."
     sudo apt-get update -qq && sudo apt-get install -y net-tools
 fi
 
 sleep 2
 ifconfig
 echo "Done."
-SCRIPT
-
-chmod +x netplan-2.sh
+"""
+open("netplan-2.sh", "w", newline="\n").write(content)
+' && chmod +x netplan-2.sh
