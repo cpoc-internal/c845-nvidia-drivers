@@ -1,22 +1,25 @@
+cat << 'SCRIPT' > netplan-1.sh
 #!/bin/bash
-#eargueda
+# eargueda
 
-#To apply this configuration on another server, please double-check the ETHERNET interface name and update the IP address as you need!
+# To apply this configuration on another server, double-check the ETHERNET interface names and update the IP addresses as needed.
+
+set -e
 
 # ----------------- Configuration Variables -----------------
 NETPLAN_FILE="/etc/netplan/50-config.yaml"
 
-sudo tee "$NETPLAN_FILE" > /dev/null << EOF
+sudo tee "$NETPLAN_FILE" > /dev/null << 'EOF'
 network:
     version: 2
     ethernets:
         ens10f0np0:
             mtu: 9216
             addresses:
-            - 192.168.200.40/24
+                - 192.168.200.40/24
             nameservers:
                 addresses:
-                - 192.168.200.1
+                    - 192.168.200.1
             routes:
                 - to: 192.168.200.0/24
                   via: 192.168.200.1
@@ -24,10 +27,10 @@ network:
         ens32f0np0:
             mtu: 9216
             addresses:
-            - 192.168.200.41/24
+                - 192.168.200.41/24
             nameservers:
                 addresses:
-                - 192.168.200.1
+                    - 192.168.200.1
             routes:
                 - to: 192.168.200.0/24
                   via: 192.168.200.1
@@ -35,10 +38,10 @@ network:
         ens12f0np0:
             mtu: 9216
             addresses:
-            - 192.168.200.42/24
+                - 192.168.200.42/24
             nameservers:
                 addresses:
-                - 192.168.200.1
+                    - 192.168.200.1
             routes:
                 - to: 192.168.200.0/24
                   via: 192.168.200.1
@@ -46,10 +49,10 @@ network:
         ens11f0np0:
             mtu: 9216
             addresses:
-            - 192.168.200.43/24
+                - 192.168.200.43/24
             nameservers:
                 addresses:
-                - 192.168.200.1
+                    - 192.168.200.1
             routes:
                 - to: 192.168.200.0/24
                   via: 192.168.200.1
@@ -57,37 +60,41 @@ network:
         enp41s0f0np0:
             mtu: 9216
             addresses:
-            - 10.10.0.40/24
+                - 10.10.0.40/24
             routes:
                 - to: 10.10.0.0/24
                   via: 10.10.0.1
+
         enp41s0f1np1:
             mtu: 9216
             addresses:
-            - 10.10.0.41/24
+                - 10.10.0.41/24
             routes:
                 - to: 10.10.0.0/24
                   via: 10.10.0.1
-       
-
 EOF
 
 sudo chmod 600 "$NETPLAN_FILE"
 
-echo " applying Netplan configuration..."
-#sudo netplan try || { echo "Netplan configuration failed validation. Check $NETPLAN_FILE for syntax errors."; exit 1; }
-#If 'netplan try' succeeds, it reverts after 120s if no confirmation.
+echo "Validating and applying Netplan configuration..."
+sudo netplan generate
 sudo netplan apply
 
 echo "----------------------------------------"
-echo "Netplan configuration created and validated successfully."
+echo "Netplan configuration created and applied successfully."
 echo "File location: $NETPLAN_FILE"
 echo "Content:"
 sudo cat "$NETPLAN_FILE"
 echo "----------------------------------------"
-echo " waiting few seconds..."
-sleep 5
-sudo apt install net-tools
-sleep 5
+
+if ! command -v ifconfig &> /dev/null; then
+    echo "Installing net-tools..."
+    sudo apt-get update -qq && sudo apt-get install -y net-tools
+fi
+
+sleep 2
 ifconfig
 echo "Done."
+SCRIPT
+
+chmod +x netplan-1.sh
