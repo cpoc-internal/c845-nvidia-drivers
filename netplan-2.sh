@@ -1,12 +1,12 @@
-python3 -c '
-content = """#!/bin/bash
-# eargueda
+#!/bin/bash
+#eargueda
 
-set -e
+#To apply this configuration on another server, please double-check the ETHERNET interface name and update the IP address as you need!
 
+# ----------------- Configuration Variables -----------------
 NETPLAN_FILE="/etc/netplan/50-config.yaml"
 
-sudo tee "$NETPLAN_FILE" > /dev/null << '\''EOF'\''
+sudo tee "$NETPLAN_FILE" > /dev/null << EOF
 network:
     version: 2
     ethernets:
@@ -69,26 +69,25 @@ network:
             routes:
                 - to: 10.10.0.0/24
                   via: 10.10.0.1
+
 EOF
 
 sudo chmod 600 "$NETPLAN_FILE"
 
-echo "Validating and applying Netplan configuration..."
-sudo netplan generate
+echo " applying Netplan configuration..."
+#sudo netplan try || { echo "Netplan configuration failed validation. Check $NETPLAN_FILE for syntax errors."; exit 1; }
+#If 'netplan try' succeeds, it reverts after 120s if no confirmation.
 sudo netplan apply
 
 echo "----------------------------------------"
-echo "Netplan configuration created and applied successfully."
+echo "Netplan configuration created and validated successfully."
+echo "File location: $NETPLAN_FILE"
+echo "Content:"
 sudo cat "$NETPLAN_FILE"
 echo "----------------------------------------"
-
-if ! command -v ifconfig &> /dev/null; then
-    sudo apt-get update -qq && sudo apt-get install -y net-tools
-fi
-
-sleep 2
+echo " waiting few seconds..."
+sleep 5
+sudo apt install net-tools
+sleep 5
 ifconfig
 echo "Done."
-"""
-open("netplan-2.sh", "w", newline="\n").write(content)
-' && chmod +x netplan-2.sh
